@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "megasword",
+  "version": "${version}",
+  "name": "megasword",
+  "description": "",
+  "authors": [],
+  "contact": {},
+  "license": "All-Rights-Reserved",
+  "icon": "assets/megasword/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "client": [
+      "nikolai.mododel.megasword.client.MegaswordClient"
+    ],
+    "main": [
+      "nikolai.mododel.megasword.Megasword"
+    ]
+  },
+  "mixins": [
+    "megasword.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}"
+  }
+}

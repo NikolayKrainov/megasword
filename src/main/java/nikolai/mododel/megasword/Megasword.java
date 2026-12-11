@@ -19,10 +19,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
-import net.minecraft.world.item.BowItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.item.*;
 import net.minecraft.world.item.equipment.ArmorMaterials;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.Level;
@@ -59,6 +56,37 @@ public static final String MODID="megasword";
                 }
             }
         });
+
+         ResourceKey<Item> shieldKey=ResourceKey.create(
+                 Registries.ITEM,
+                 Identifier.fromNamespaceAndPath(MODID,"soopir_shield")
+         );
+         Item.Properties shieldProperties=new Item.Properties()
+                 .setId(shieldKey)
+                 .durability(428)
+                 .enchantable(23)
+                 .fireResistant();
+         var blocksAttacks= Items.SHIELD.components().get(DataComponents.BLOCKS_ATTACKS);
+         if(blocksAttacks !=null){
+             shieldProperties.component(DataComponents.BLOCKS_ATTACKS,blocksAttacks);
+         }
+         Registry.register(BuiltInRegistries.ITEM,shieldKey,new ShieldItem(shieldProperties){
+            @Override
+            public void  inventoryTick(ItemStack stack,ServerLevel level,
+                                       Entity owner,EquipmentSlot slot){
+                if(
+                        (slot== EquipmentSlot.MAINHAND || slot==EquipmentSlot.OFFHAND) &&
+                owner instanceof ServerPlayer  player &&
+                                player.isBlocking()
+
+                ){
+                   player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE,10,4));
+
+                }
+
+            }
+
+         });
 
         ResourceKey<Item> helmetKey=ResourceKey.create(
                 Registries.ITEM,
@@ -124,3 +152,5 @@ public static final String MODID="megasword";
 
 //import net.minecraft.world.entity.Entity;      15
 //.sword(ToolMaterial.NETHERITE, 1563.0F, -2.4F)        32
+//Item.Properties shieldProperties=new Item.Properties()
+

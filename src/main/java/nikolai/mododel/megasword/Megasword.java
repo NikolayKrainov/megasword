@@ -95,7 +95,23 @@ public static final String MODID="megasword";
 
                 ){
                    player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE,10,4));
-
+//код отталкивания
+                if(player.tickCount %20==0){
+                    List<LivingEntity> other=level.getEntitiesOfClass(
+                            LivingEntity.class,
+                            player.getBoundingBox().inflate(9.0),
+                            e ->e !=player && e.isAlive()
+                    );
+                    for (LivingEntity e : other) {
+                        double dx = e.getX() - player.getX();
+                        double dz = e.getZ() - player.getZ();
+                        double len = Math.sqrt(dx * dx + dz * dz);
+                        if (len > 0.01) {
+                            double power = 1.5;
+                            e.push(dx / len * power, 0.4, dz / len * power);
+                        }
+                    }
+                }
                 }
 
             }

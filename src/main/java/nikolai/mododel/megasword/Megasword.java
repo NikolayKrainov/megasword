@@ -27,14 +27,16 @@ import net.minecraft.world.item.equipment.ArmorMaterials;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.Level;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 import static net.minecraft.tags.DamageTypeTags.BYPASSES_SHIELD;
 
 public class Megasword implements ModInitializer {
 public static final String MODID="megasword";
+private static final Set<UUID > CHEST_FLAYERS=new HashSet<>();
+private static Item flyChestplate;
+
+
     @Override
     public void onInitialize() {
         ResourceKey<Item> key = ResourceKey.create(
@@ -176,6 +178,19 @@ public static final String MODID="megasword";
                 super.shoot(level, shooter, hand, weapon, allProjectiles, speed, 8.0F, isCrit, target);
             }
         });
+// тут летают в броне
+        ResourceKey<Item> chestKey=ResourceKey.create(
+          Registries.ITEM,
+          Identifier.fromNamespaceAndPath(MODID,"fly_chestplate")
+        );
+
+        Item.Properties chestProperties=new Item.Properties()
+                .setId(chestKey)
+                .humanoidArmor(ArmorMaterials.NETHERITE,ArmorType.CHESTPLATE)
+                .durability(682)
+                .fireResistant();
+        flyChestplate = Registry.register(BuiltInRegistries.ITEM, chestKey, new Item(chestProperties));
+
 
     }
 }

@@ -1,6 +1,7 @@
 package nikolai.mododel.megasword;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -19,6 +20,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.*;
@@ -65,6 +67,33 @@ private static Item flyChestplate;
             }
         });
 
+        ResourceKey<Item> magicKey = ResourceKey.create(
+                Registries.ITEM,
+                Identifier.fromNamespaceAndPath(MODID, "magic_mech")
+        );
+        Item.Properties swordProperties =
+                new Item.Properties()
+                        .setId(key)
+                        .sword(ToolMaterial.DIAMOND, 496.0F, -2.4F)
+                        .durability(71)
+                        .fireResistant();
+        Registry.register(BuiltInRegistries.ITEM, key, new Item(swordProperties) {
+            @Override
+            public void inventoryTick(ItemStack stack, ServerLevel level,
+                                      Entity owner, EquipmentSlot slot) {
+                if (slot == EquipmentSlot.MAINHAND && owner instanceof ServerPlayer player) {
+                    if (!player.hasEffect(MobEffects.REGENERATION)) {
+                        player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 50));
+                    }
+
+                    if (!player.hasEffect(MobEffects.FIRE_RESISTANCE)) {
+                        player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 50));
+                    }
+                }
+            }
+        });
+
+
          ResourceKey<Item> shieldKey=ResourceKey.create(
                  Registries.ITEM,
                  Identifier.fromNamespaceAndPath(MODID,"magic_shield")
@@ -97,7 +126,7 @@ private static Item flyChestplate;
 
                 ){
                    player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE,10,4));
-//код отталкивания
+//код отталкивания щита
                 if(player.tickCount %20==0){
                     List<LivingEntity> other=level.getEntitiesOfClass(
                             LivingEntity.class,
@@ -191,11 +220,36 @@ private static Item flyChestplate;
                 .fireResistant();
         flyChestplate = Registry.register(BuiltInRegistries.ITEM, chestKey, new Item(chestProperties));
 
+        ServerTickEvents.END_SERVER_TICK.register(
+                server -> {
+                    for (ServerPlayer player : server.getPlayerList().getPlayers()){
+                        if(player.isCreative() || player.isSpectator()){
+                            CHEST_FLAYERS.remove(player.getUUID());
+                            continue;
+                        }
+                        Abilities abilities=player.getAbilities();
+                        boolean chestOn=player.getItemBySlot(EquipmentSlot.CHEST).is(flyChestplate);
+                        if(chestOn && !abilities.mayfly){
+                            abilities.mayfly=true;
+                            player.onUpdateAbilities();
+                        } else if (!chestOn  && CHEST_FLAYERS.remove(player.getUUID())) {
+                            abilities.mayfly=false;
+                            abilities.flying=false;
+                            player.onUpdateAbilities();
+                        }
 
+                    }
+                }
+        );
     }
 }
 //new BlocksAttacks.DamageReduction(90f, Optional.empty(),    75
 //import net.minecraft.world.entity.Entity;      15
 //.sword(ToolMaterial.NETHERITE, 1563.0F, -2.4F)        32
 //Item.Properties shieldProperties=new Item.Properties()
+//if (slot == EquipmentSlot.MAINHAND && owner instanceof ServerPlayer player) {      223
+//код отталкивания щита      100
+// тут летают в броне    208
+//
+//
 //
